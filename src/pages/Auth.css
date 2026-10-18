@@ -1,0 +1,124 @@
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  background: #080711;
+  color: #f8fafc;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 36px;
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  border-radius: 20px;
+  background: rgba(20, 18, 34, 0.92);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.auth-logo {
+  display: inline-block;
+  margin-bottom: 30px;
+  color: #a78bfa;
+  font-size: 23px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-logo span {
+  color: #8b78ff;
+}
+
+.auth-card h1 {
+  margin: 0 0 10px;
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+
+.auth-subtitle {
+  margin: 0 0 28px;
+  color: #a5a0bb;
+  line-height: 1.6;
+}
+
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.auth-card label {
+  margin-top: 8px;
+  font-size: 14px;
+  color: #e5e1f5;
+}
+
+.auth-card input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #353047;
+  border-radius: 10px;
+  outline: none;
+  background: #0d0b17;
+  color: #ffffff;
+  font: inherit;
+}
+
+.auth-card input:focus {
+  border-color: #8b78ff;
+  box-shadow: 0 0 0 3px rgba(139, 120, 255, 0.12);
+}
+
+.auth-submit {
+  margin-top: 18px;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #6850ed, #9570ff);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(124, 92, 255, 0.25);
+}
+
+.auth-switch {
+  margin-top: 24px;
+  color: #aaa5bd;
+  font-size: 14px;
+  text-align: center;
+}
+
+.auth-switch a {
+  color: #ad9aff;
+  text-decoration: none;
+}
+
+.auth-back {
+  display: block;
+  margin-top: 22px;
+  color: #aaa5bd;
+  font-size: 14px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.auth-back:hover,
+.auth-switch a:hover {
+  color: #ffffff;
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 26px 20px;
+  }
+}

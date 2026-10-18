@@ -1,19 +1,39 @@
 
 import './App.css'
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  useNavigate,
+} from 'react-router-dom'
 
-function App() {
+import Login from './pages/Login'
+import Signup from './pages/Signup'
+
+function LandingPage() {
+  const navigate = useNavigate()
+
   return (
     <div className="app">
       <nav className="navbar">
-        <div className="logo">
+        <Link to="/" className="logo">
           <span className="logo-icon">✦</span>
-          <span>Intell<span className="logo-accent">Meet</span></span>
-        </div>
+          <span>
+            Intell<span className="logo-accent">Meet</span>
+          </span>
+        </Link>
 
         <div className="nav-links">
           <a href="#features">Features</a>
           <a href="#about">About</a>
-          <button className="nav-button">Sign In</button>
+
+          <button
+            className="nav-button"
+            onClick={() => navigate('/login')}
+          >
+            Sign In
+          </button>
         </div>
       </nav>
 
@@ -35,10 +55,19 @@ function App() {
           </p>
 
           <div className="hero-actions">
-            <button className="primary-button">
+            <button
+              className="primary-button"
+              onClick={() => navigate('/signup')}
+            >
               Get Started <span>→</span>
             </button>
-            <button className="secondary-button">
+
+            <button
+              className="secondary-button"
+              onClick={() => {
+                window.alert('Meeting joining will be available soon!')
+              }}
+            >
               Join a Meeting
             </button>
           </div>
@@ -55,15 +84,40 @@ function App() {
               <span className="live-dot"></span>
               Team Sync
             </div>
-            <span className="meeting-time">LIVE PREVIEW</span>
+
+            <span className="meeting-time">
+              LIVE PREVIEW
+            </span>
           </div>
 
           <div className="meeting-visual">
             <div className="visual-orbit orbit-one"></div>
             <div className="visual-orbit orbit-two"></div>
+
+            <div className="star star-one">✦</div>
+            <div className="star star-two">✧</div>
+            <div className="star star-three">✦</div>
+            <div className="star star-four">✧</div>
+            <div className="star star-five">✦</div>
+
+            <div className="particle particle-one"></div>
+            <div className="particle particle-two"></div>
+            <div className="particle particle-three"></div>
+            <div className="particle particle-four"></div>
+            <div className="particle particle-five"></div>
+            <div className="particle particle-six"></div>
+            <div className="particle particle-seven"></div>
+            <div className="particle particle-eight"></div>
+
             <div className="visual-core">IM</div>
-            <span className="floating-badge badge-one">✦ AI Notes</span>
-            <span className="floating-badge badge-two">↗ Teamwork</span>
+
+            <span className="floating-badge badge-one">
+              ✦ AI Notes
+            </span>
+
+            <span className="floating-badge badge-two">
+              ↗ Teamwork
+            </span>
           </div>
 
           <div className="meeting-footer">
@@ -71,6 +125,7 @@ function App() {
               <strong>Everything in sync.</strong>
               <p>Focus on the conversation.</p>
             </div>
+
             <div className="participant-stack">
               <span>K</span>
               <span>T</span>
@@ -87,11 +142,13 @@ function App() {
           <h3>AI Meeting Notes</h3>
           <p>Turn conversations into clear takeaways.</p>
         </div>
+
         <div className="feature-item">
           <span>◉</span>
           <h3>Real-Time Meetings</h3>
           <p>Stay connected with your team.</p>
         </div>
+
         <div className="feature-item">
           <span>↗</span>
           <h3>Team Collaboration</h3>
@@ -99,6 +156,18 @@ function App() {
         </div>
       </section>
     </div>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
