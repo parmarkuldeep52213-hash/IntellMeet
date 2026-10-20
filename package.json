@@ -1,49 +1,80 @@
-{
-  "name": "intellmeet-backend",
-  "version": "1.0.0",
-  "description": "Backend API service for IntellMeet AI-powered collaboration platform",
-  "main": "src/server.js",
-  "type": "module",
-  "scripts": {
-    "start": "node src/server.js",
-    "dev": "nodemon src/server.js",
-    "lint": "eslint src/**/*.js",
-    "lint:fix": "eslint src/**/*.js --fix",
-    "format": "prettier --write \"src/**/*.{js,json}\""
-  },
-  "keywords": [
-    "intellmeet",
-    "express",
-    "socketio",
-    "webrtc",
-    "mongodb",
-    "ai"
-  ],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "bcryptjs": "^3.0.3",
-    "cloudinary": "^2.11.0",
-    "cookie-parser": "^1.4.7",
-    "cors": "^2.8.6",
-    "dotenv": "^16.6.1",
-    "express": "^4.21.2",
-    "express-rate-limit": "^8.7.1",
-    "helmet": "^8.0.0",
-    "jsonwebtoken": "^9.0.3",
-    "mongoose": "^8.9.5",
-    "morgan": "^1.10.0",
-    "multer": "^2.4.0",
-    "socket.io": "^4.8.4"
-  },
-  "devDependencies": {
-    "eslint": "^9.18.0",
-    "globals": "^17.13.0",
-    "nodemon": "^3.1.9",
-    "prettier": "^3.4.2",
-    "socket.io-client": "^4.8.4"
-  },
-  "engines": {
-    "node": ">=18"
+
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { logoutUser } from '../services/authService'
+import './Auth.css'
+
+function Dashboard() {
+  const navigate = useNavigate()
+  const [message, setMessage] = useState('')
+  const [loggingOut, setLoggingOut] = useState(false)
+
+  useEffect(() => {
+    if (!sessionStorage.getItem('accessToken')) {
+      navigate('/login', { replace: true })
+    }
+  }, [navigate])
+
+  async function handleLogout() {
+    if (loggingOut) return
+
+    setLoggingOut(true)
+    setMessage('')
+
+    try {
+      await logoutUser()
+    } catch {
+      setMessage(
+        'Could not contact the server, but you have been signed out locally.'
+      )
+    } finally {
+      sessionStorage.removeItem('accessToken')
+      navigate('/login', { replace: true })
+    }
   }
+
+  if (!sessionStorage.getItem('accessToken')) {
+    return null
+  }
+
+  return (
+    <div className="auth-page">
+      <div className="auth-card">
+        <Link to="/" className="auth-logo">
+          ✦ Intell<span>Meet</span>
+        </Link>
+
+        <h1>Welcome to IntellMeet!</h1>
+        <p className="auth-subtitle">
+          You have successfully signed in.
+        </p>
+
+        {message && <p role="status">{message}</p>}
+
+        <div className="dashboard-actions">
+          <h3>Your workspace</h3>
+          <p>Your meetings and team collaboration tools will appear here.</p>
+
+          <button
+            type="button"
+            className="auth-submit"
+            onClick={() => navigate('/')}
+          >
+            Back to home
+          </button>
+
+          <button
+            type="button"
+            className="auth-submit"
+            onClick={handleLogout}
+            disabled={loggingOut}
+          >
+            {loggingOut ? 'Signing out...' : 'Sign Out'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
 }
+
+export default Dashboard
