@@ -45,3 +45,13 @@ export async function createMeeting(meetingData) {
 
   return data.meeting
 }
+export async function joinMeeting(meetingCode) {
+  const data = await request(`${API_URL}/join`, {
+    method: 'POST',
+    body: JSON.stringify({
+      meetingCode: meetingCode.trim(),
+    }),
+  })
+
+  return data.meeting
+}
