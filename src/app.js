@@ -26,6 +26,7 @@ export const getAllowedOrigins = () => {
     origins.push(process.env.CLIENT_URL.trim().replace(/\/+$/, ''));
   } else {
     origins.push('http://localhost:5173');
+    origins.push('http://127.0.0.1:5173');
     origins.push('http://localhost:3000');
   }
   if (process.env.CLIENT_URL_EXTRA) {
