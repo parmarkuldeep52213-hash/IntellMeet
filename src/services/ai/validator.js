@@ -1,74 +1,107 @@
-/**
- * Strict validator and sanitizer for AI-generated meeting summaries and action items.
- *
- * Guarantees schema conformity, enforces max lengths, strips unknown fields,
- * and validates ISO date formats without external runtime dependencies.
- */
 
 /**
- * Validates and sanitizes the parsed AI output.
- *
- * @param {unknown} data - Parsed JSON data from LLM.
- * @returns {{ summary: { text: string, keyPoints: string[], decisions: string[] }, actionItems: Array<{ text: string, assigneeName: string | null, priority: string, dueDate: string | null }> }}
- * @throws {Error} If data does not satisfy minimal structural requirements.
+ * Strict validator and sanitizer for AI-generated meeting summaries.
  */
+
 export const validateAiOutput = (data) => {
-  if (!data || typeof data !== 'object') {
+  // Validate root object
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
     throw new Error('AI output must be a non-null object');
   }
 
-  const raw = data;
+  // Validate summary
+  const rawSummary = data.summary;
 
-  // 1. Validate summary object
-  if (!raw.summary || typeof raw.summary !== 'object') {
-    throw new Error('AI output missing "summary" object');
+  if (
+    !rawSummary ||
+    typeof rawSummary !== 'object' ||
+    Array.isArray(rawSummary)
+  ) {
+    throw new Error('AI output missing valid "summary" object');
   }
 
-  const rawSummary = raw.summary;
-  const summaryText = typeof rawSummary.text === 'string' ? rawSummary.text.trim().slice(0, 5000) : '';
+  const summaryText =
+    typeof rawSummary.text === 'string'
+      ? rawSummary.text.trim().slice(0, 5000)
+      : '';
 
   if (!summaryText) {
     throw new Error('AI summary text cannot be empty');
   }
 
-  const cleanKeyPoints = Array.isArray(rawSummary.keyPoints)
-    ? rawSummary.keyPoints
-        .filter((k) => typeof k === 'string' && k.trim().length > 0)
-        .map((k) => k.trim().slice(0, 500))
-        .slice(0, 10)
-    : [];
+  if (!Array.isArray(rawSummary.keyPoints)) {
+    throw new Error('"keyPoints" must be an array');
+  }
 
-  const cleanDecisions = Array.isArray(rawSummary.decisions)
-    ? rawSummary.decisions
-        .filter((d) => typeof d === 'string' && d.trim().length > 0)
-        .map((d) => d.trim().slice(0, 500))
-        .slice(0, 10)
-    : [];
+  if (!Array.isArray(rawSummary.decisions)) {
+    throw new Error('"decisions" must be an array');
+  }
 
-  // 2. Validate action items array
-  const rawActionItems = Array.isArray(raw.actionItems) ? raw.actionItems : [];
+  const cleanKeyPoints = rawSummary.keyPoints
+    .filter((item) => typeof item === 'string' && item.trim())
+    .map((item) => item.trim().slice(0, 500))
+    .slice(0, 10);
 
-  const cleanActionItems = rawActionItems
-    .filter((item) => item && typeof item === 'object')
+  const cleanDecisions = rawSummary.decisions
+    .filter((item) => typeof item === 'string' && item.trim())
+    .map((item) => item.trim().slice(0, 500))
+    .slice(0, 10);
+
+  // Validate action items
+  if (!Array.isArray(data.actionItems)) {
+    throw new Error('"actionItems" must be an array');
+  }
+
+  const cleanActionItems = data.actionItems
+    .filter(
+      (item) =>
+        item &&
+        typeof item === 'object' &&
+        !Array.isArray(item)
+    )
     .map((item) => {
-      const text = typeof item.text === 'string' ? item.text.trim().slice(0, 500) : '';
+      const text =
+        typeof item.text === 'string'
+          ? item.text.trim().slice(0, 500)
+          : '';
+
       if (!text) return null;
 
       let assigneeName = null;
-      if (typeof item.assigneeName === 'string' && item.assigneeName.trim()) {
+
+      if (
+        typeof item.assigneeName === 'string' &&
+        item.assigneeName.trim()
+      ) {
         const cleaned = item.assigneeName.trim().slice(0, 100);
-        if (!['null', 'unknown', 'unassigned', 'none'].includes(cleaned.toLowerCase())) {
+
+        if (
+          !['null', 'unknown', 'unassigned', 'none'].includes(
+            cleaned.toLowerCase()
+          )
+        ) {
           assigneeName = cleaned;
         }
       }
 
-      const priority = ['low', 'medium', 'high'].includes(item.priority) ? item.priority : 'medium';
+      const priority = ['low', 'medium', 'high'].includes(item.priority)
+        ? item.priority
+        : 'medium';
 
+      // Accept only real YYYY-MM-DD dates
       let dueDate = null;
-      if (item.dueDate && typeof item.dueDate === 'string') {
-        const parsedDate = new Date(item.dueDate);
-        if (!isNaN(parsedDate.getTime())) {
-          dueDate = parsedDate.toISOString();
+
+      if (
+        typeof item.dueDate === 'string' &&
+        /^\d{4}-\d{2}-\d{2}$/.test(item.dueDate)
+      ) {
+        const parsedDate = new Date(`${item.dueDate}T00:00:00.000Z`);
+
+        if (
+          !Number.isNaN(parsedDate.getTime()) &&
+          parsedDate.toISOString().slice(0, 10) === item.dueDate
+        ) {
+          dueDate = item.dueDate;
         }
       }
 

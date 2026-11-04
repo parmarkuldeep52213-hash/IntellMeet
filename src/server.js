@@ -18,7 +18,7 @@ export const io = initSocket(server, app);
 
 const PORT = env.PORT;
 
-server.listen(PORT, () => {
+server.listen(PORT, '0.0.0.0', () => {
   console.log(
     `[Server] IntellMeet backend & Socket.io running in ${env.NODE_ENV} mode on port ${PORT}`
   );

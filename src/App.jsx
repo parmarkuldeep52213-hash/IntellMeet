@@ -11,6 +11,7 @@ import {
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import Dashboard from './pages/Dashboard'
+import MeetingRoom from './pages/MeetingRoom'
 
 function LandingPage() {
   const navigate = useNavigate()
@@ -168,6 +169,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/meeting/:meetingId" element={<MeetingRoom />} />
       </Routes>
     </BrowserRouter>
   )

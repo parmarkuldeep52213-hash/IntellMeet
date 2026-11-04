@@ -1,5 +1,16 @@
+const API_BASE_URL = `${
+  (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/+$/, '')
+}/auth`;
 
-const API_BASE_URL = 'http://localhost:5000/api/auth'
+async function handleResponse(response, defaultMessage) {
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || defaultMessage);
+  }
+
+  return data;
+}
 
 export async function signupUser({ name, email, password }) {
   const response = await fetch(`${API_BASE_URL}/signup`, {
@@ -9,15 +20,9 @@ export async function signupUser({ name, email, password }) {
     },
     credentials: 'include',
     body: JSON.stringify({ name, email, password }),
-  })
+  });
 
-  const data = await response.json()
-
-  if (!response.ok) {
-    throw new Error(data.message || 'Signup failed')
-  }
-
-  return data
+  return handleResponse(response, 'Signup failed');
 }
 
 export async function loginUser({ email, password }) {
@@ -28,28 +33,16 @@ export async function loginUser({ email, password }) {
     },
     credentials: 'include',
     body: JSON.stringify({ email, password }),
-  })
+  });
 
-  const data = await response.json()
-
-  if (!response.ok) {
-    throw new Error(data.message || 'Login failed')
-  }
-
-  return data
+  return handleResponse(response, 'Login failed');
 }
 
 export async function logoutUser() {
   const response = await fetch(`${API_BASE_URL}/logout`, {
     method: 'POST',
     credentials: 'include',
-  })
+  });
 
-  const data = await response.json().catch(() => ({}))
-
-  if (!response.ok) {
-    throw new Error(data.message || 'Logout request failed')
-  }
-
-  return data
+  return handleResponse(response, 'Logout request failed');
 }

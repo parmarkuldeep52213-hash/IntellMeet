@@ -16,47 +16,63 @@ export const initSocket = (httpServer, app = null) => {
   const io = new Server(httpServer, {
     cors: {
       origin: (origin, callback) => {
-        if (!origin) return callback(null, true);
+        if (!origin) {
+          return callback(null, true);
+        }
+
         if (allowedOrigins.includes(origin)) {
           return callback(null, true);
         }
-        return callback(new Error(`Socket CORS blocked for origin: ${origin}`));
+
+        return callback(
+          new Error(`Socket CORS blocked for origin: ${origin}`)
+        );
       },
       methods: ['GET', 'POST', 'PATCH', 'DELETE'],
       credentials: true,
     },
   });
 
-  // Expose io instance to Express app for REST route access (e.g. PATCH /api/meetings/:id)
+  // Expose Socket.IO instance to Express
   if (app && typeof app.set === 'function') {
     app.set('io', io);
   }
 
-  // Socket authentication middleware: verifies Bearer JWT on handshake
+  // Authenticate socket connections using JWT
   io.use(async (socket, next) => {
     try {
       let token =
-        socket.handshake.auth?.token || socket.handshake.headers?.authorization;
+        socket.handshake.auth?.token ||
+        socket.handshake.headers?.authorization;
 
       if (token && token.startsWith('Bearer ')) {
         token = token.slice(7).trim();
       }
 
       if (!token) {
-        return next(new Error('Authentication error: Access token missing'));
+        return next(
+          new Error('Authentication error: Access token missing')
+        );
       }
 
-      const accessSecret =
-        process.env.JWT_ACCESS_SECRET ||
-        'intellmeet_jwt_access_secret_super_secure_key_2026';
+      const accessSecret = process.env.JWT_ACCESS_SECRET;
+
+      if (!accessSecret) {
+        return next(
+          new Error('Authentication error: Server configuration error')
+        );
+      }
+
       const decoded = jwt.verify(token, accessSecret);
+
       const user = await User.findById(decoded.id).select('-password');
 
       if (!user) {
-        return next(new Error('Authentication error: User not found'));
+        return next(
+          new Error('Authentication error: User not found')
+        );
       }
 
-      // Attach verified user to standard socket.data and legacy socket.user
       socket.data.user = {
         id: user._id.toString(),
         _id: user._id.toString(),
@@ -65,23 +81,23 @@ export const initSocket = (httpServer, app = null) => {
         role: user.role,
         avatar: user.avatar || '',
       };
+
       socket.user = user;
 
       next();
-    } catch (_err) {
-      next(new Error('Authentication error: Invalid or expired token'));
+    } catch (error) {
+      next(
+        new Error('Authentication error: Invalid or expired token')
+      );
     }
   });
 
   io.on('connection', (socket) => {
-    // Register meeting room presence and chat handlers
     registerMeetingHandlers(io, socket);
-
-    // Register WebRTC mesh signaling handlers
     registerRtcHandlers(io, socket);
 
     socket.on('disconnect', () => {
-      // Disconnect logging
+      // Disconnect logging can be added here.
     });
   });
 

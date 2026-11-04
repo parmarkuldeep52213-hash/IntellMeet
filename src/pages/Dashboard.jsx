@@ -33,6 +33,18 @@ function Dashboard() {
   const [meetingError, setMeetingError] = useState('')
   const [meetingSuccess, setMeetingSuccess] = useState('')
 
+  // Automatically dismiss success messages after 3 seconds
+  useEffect(() => {
+    if (!meetingSuccess) return
+
+    const timer = setTimeout(() => {
+      setMeetingSuccess('')
+    }, 3000)
+
+    return () => clearTimeout(timer)
+  }, [meetingSuccess])
+
+  // Check authentication and load meetings
   useEffect(() => {
     if (!sessionStorage.getItem('accessToken')) {
       navigate('/login', { replace: true })
@@ -131,26 +143,41 @@ function Dashboard() {
       setMeetingSuccess('')
 
       const meeting = await joinMeetingAPI(code)
+      const meetingId = meeting?._id || meeting?.id
+
+      if (!meetingId) {
+        throw new Error('Meeting joined, but its ID was not returned.')
+      }
 
       setCreatedMeetings((previous) => {
         const alreadyExists = previous.some(
-          (item) => item._id === meeting._id
+          (item) => (item._id || item.id) === meetingId
         )
 
-        return alreadyExists
-          ? previous
-          : [meeting, ...previous]
+        return alreadyExists ? previous : [meeting, ...previous]
       })
 
       setMeetingCode('')
       setShowJoinForm(false)
-      setMeetingSuccess('Successfully joined "' + meeting.title + '".')
-      setActivePage('My Meetings')
+      setMeetingSuccess(`Successfully joined "${meeting.title}".`)
+
+      navigate(`/meeting/${meetingId}`)
     } catch (error) {
       setMeetingError(error.message || 'Could not join the meeting.')
     } finally {
       setJoiningMeeting(false)
     }
+  }
+
+  function openMeeting(meeting) {
+    const meetingId = meeting?._id || meeting?.id
+
+    if (!meetingId) {
+      setMeetingError('Meeting ID is missing. Cannot open this meeting.')
+      return
+    }
+
+    navigate(`/meeting/${meetingId}`)
   }
 
   if (!sessionStorage.getItem('accessToken')) {
@@ -388,6 +415,15 @@ function Dashboard() {
                         <span className="meeting-status">
                           {meeting.status || 'Scheduled'}
                         </span>
+
+                        <button
+                          type="button"
+                          className="secondary-button"
+                          onClick={() => openMeeting(meeting)}
+                          disabled={!meeting._id && !meeting.id}
+                        >
+                          Open Meeting
+                        </button>
                       </div>
                     ))}
                   </div>
@@ -489,6 +525,15 @@ function Dashboard() {
                     <span className="meeting-status">
                       {meeting.status || 'Scheduled'}
                     </span>
+
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => openMeeting(meeting)}
+                      disabled={!meeting._id && !meeting.id}
+                    >
+                      Open Meeting
+                    </button>
                   </div>
                 ))}
               </div>
@@ -529,10 +574,7 @@ function Dashboard() {
         <div
           className="meeting-modal-backdrop"
           onClick={(event) => {
-            if (
-              event.target === event.currentTarget &&
-              !savingMeeting
-            ) {
+            if (event.target === event.currentTarget && !savingMeeting) {
               setShowMeetingForm(false)
             }
           }}
@@ -619,10 +661,7 @@ function Dashboard() {
         <div
           className="meeting-modal-backdrop"
           onClick={(event) => {
-            if (
-              event.target === event.currentTarget &&
-              !joiningMeeting
-            ) {
+            if (event.target === event.currentTarget && !joiningMeeting) {
               setShowJoinForm(false)
             }
           }}
