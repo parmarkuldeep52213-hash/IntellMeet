@@ -9,7 +9,7 @@ const connectDB = require("./config/db");
 
 const app = express();
 const server = http.createServer(app);
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 // Ollama local AI configuration
 const OLLAMA_URL = "http://127.0.0.1:11434/api/generate";
@@ -504,3 +504,4 @@ connectDB()
     .catch((error) => {
         console.error("Startup failed:", error);
     });
+
